@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";
+import {ensureSchema,getSql} from "@/lib/db";
+export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){try{const {id}=await params;const appId=Number(id);if(!Number.isInteger(appId)||appId<1)return new NextResponse("Not found",{status:404});await ensureSchema();const sql=getSql();const rows=await sql`UPDATE apps SET downloads=downloads+1 WHERE id=${appId} RETURNING blob_url`;if(!rows.length)return new NextResponse("Not found",{status:404});return NextResponse.redirect(rows[0].blob_url);}catch(e){console.error(e);return new NextResponse("Download unavailable",{status:500});}}

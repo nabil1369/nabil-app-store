@@ -1,0 +1,5 @@
+"use client";
+import {useState} from "react";
+export default function SetupForm(){const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);const fd=new FormData(e.currentTarget);const r=await fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:fd.get("username"),password:fd.get("password")})});const d=await r.json();setBusy(false);if(r.ok)location.href="/admin";else setError(d.error||"Setup failed");}
+return <form className="form" onSubmit={submit}><label>Username</label><input name="username" required minLength={3} autoComplete="username"/><label>Password (minimum 12 characters)</label><input name="password" type="password" required minLength={12} autoComplete="new-password"/><button className="button" disabled={busy}>{busy?"Creating...":"Create admin account"}</button>{error&&<p className="alert error">{error}</p>}</form>}

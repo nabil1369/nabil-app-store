@@ -1,0 +1,5 @@
+import {NextResponse} from "next/server";
+import bcrypt from "bcryptjs";
+import {ensureSchema,getSql} from "@/lib/db";
+import {createSession} from "@/lib/auth";
+export async function POST(req:Request){try{await ensureSchema();const {username,password}=await req.json();if(typeof username!=="string"||username.trim().length<3||typeof password!=="string"||password.length<12)return NextResponse.json({error:"Username must be 3+ characters and password 12+ characters."},{status:400});const sql=getSql();const rows=await sql`SELECT COUNT(*)::int AS count FROM admins`;if(rows[0].count>0)return NextResponse.json({error:"Admin already exists. Please log in."},{status:409});const hash=await bcrypt.hash(password,12);const inserted=await sql`INSERT INTO admins(username,password_hash) VALUES(${username.trim()},${hash}) RETURNING id`;await createSession(Number(inserted[0].id));return NextResponse.json({ok:true});}catch(e){console.error(e);return NextResponse.json({error:"Setup failed. Check database configuration."},{status:500});}}
